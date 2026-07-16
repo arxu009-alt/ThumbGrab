@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ThumbGrab — Download YouTube Thumbnails in HD, Free</title>
+<meta name="description" content="Paste any YouTube video link and grab its thumbnail in every available resolution — HD, SD, and mobile sizes. Plus a free AI thumbnail generator. No signup, no watermark.">
+<meta name="keywords" content="youtube thumbnail downloader, download youtube thumbnail, youtube thumbnail grabber, hd youtube thumbnail, youtube thumbnail image download, ai thumbnail generator free">
+<link rel="canonical" href="https://thumbgrab.example.com/">
+
+<!-- Open Graph -->
+<meta property="og:title" content="ThumbGrab — Download YouTube Thumbnails in HD, Free">
+<meta property="og:description" content="Paste a YouTube link, get every thumbnail resolution instantly. Plus a free AI thumbnail generator. No signup, no cost.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://thumbgrab.example.com/">
+
+<!-- Twitter Card -->
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="ThumbGrab — Download YouTube Thumbnails in HD, Free">
+<meta name="twitter:description" content="Paste a YouTube link, get every thumbnail resolution instantly. Plus a free AI thumbnail generator.">
+
+<!-- Basic structured data for SEO -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "ThumbGrab",
+  "applicationCategory": "MultimediaApplication",
+  "operatingSystem": "Any",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+  "description": "Free tool to download YouTube video thumbnails in all available resolutions."
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Is ThumbGrab free?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Yes — no signup, no watermark, no limit on how many thumbnails you download." }
+    },
+    {
+      "@type": "Question",
+      "name": "Why is the HD thumbnail sometimes missing?",
+      "acceptedAnswer": { "@type": "Answer", "text": "YouTube only generates the 1280x720 thumbnail for videos uploaded in HD. Older or lower-resolution uploads may max out at 480x360." }
+    },
+    {
+      "@type": "Question",
+      "name": "Can I use downloaded thumbnails commercially?",
+      "acceptedAnswer": { "@type": "Answer", "text": "The thumbnail belongs to the video's creator. Downloading for personal reference is common, but reusing someone else's thumbnail as your own is a copyright risk." }
+    }
+  ]
+}
+</script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+
+<style>
+  :root{
+    --bg: #101014;
+    --bg-raised: #17171d;
+    --line: #2a2a33;
+    --text: #f2f1ec;
+    --text-dim: #9797a3;
+    --accent: #ff5a36;      /* signal red-orange, the "record" light */
+    --accent-dim: #7a2c1c;
+    --blue: #4f9dde;        /* focus / link */
+    --yellow: #ffcf4d;      /* rare highlight, "best quality" tag */
+    --radius: 3px;
+  }
+
+  *{box-sizing:border-box; margin:0; padding:0;}
+
+  body{
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', system-ui, sans-serif;
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  /* subtle scanline texture across whole page, evokes video/CRT without being loud */
+  body::before{
+    content:"";
+    position:fixed; inset:0;
+    pointer-events:none;
+    background: repeating-linear-gradient(
+      to bottom,
+      rgba(255,255,255,0.012) 0px,
+      rgba(255,255,255,0.012) 1px,
+      transparent 1px,
+      transparent 3px
+    );
+    z-index: 1;
+  }
+
+  a{ color: var(--blue); }
+
+  .wrap{
+    max-width: 880px;
+    margin: 0 auto;
+    padding: 0 24px;
+  }
+
+  header{
+    padding: 20px 0 0;
+  }
+  .brand{
+    display:flex; align-items:center; gap:10px;
+    font-family:'Archivo Black', sans-serif;
+    font-size: 18px;
+    letter-spacing: 0.3px;
+  }
+  .brand .dot{
+    width:10px; height:10px; border-radius:50%;
+    background: var(--accent);
+    box-shadow: 0 0 10px 2px rgba(255,90,54,0.6);
+    animation: blink 2.2s ease-in-out infinite;
+  }
+  @keyframes blink{
+    0%,100%{ opacity:1; }
+    50%{ opacity:0.35; }
+  }
+
+  .topnav{
+    display:flex; gap:22px; margin-top:14px;
+    font-family:'JetBrains Mono', monospace;
+    font-size: 12px;
+    flex-wrap: wrap;
+  }
+  .topnav a{
+    color: var(--text-dim);
+    text-decoration:none;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .topnav a:hover{ color: var(--accent); }
+
+  .hero{
+    padding: 56px 0 28px;
+    text-align:center;
+  }
+  .eyebrow{
+    font-family:'JetBrains Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    margin-bottom: 14px;
+  }
+  h1{
+    font-family:'Archivo Black', sans-serif;
+    font-size: clamp(32px, 6vw, 52px);
+    line-height: 1.05;
+    letter-spacing: -0.5px;
+  }
+  h1 span{ color: var(--accent); }
+  .sub{
+    margin-top:14px;
+    color: var(--text-dim);
+    font-size: 16px;
+    max-width: 520px;
+    margin-left:auto; margin-right:auto;
+  }
+
+  .input-row{
+    margin-top: 32px;
+    display:flex;
+    gap:10px;
+    max-width: 640px;
+    margin-left:auto; margin-right:auto;
+    flex-wrap: wrap;
+  }
+  input[type=text]{
+    flex:1;
+    min-width: 220px;
+    background: var(--bg-raised);
+    border: 1px solid var(--line);
+    color: var(--text);
+    padding: 14px 16px;
+    font-size: 15px;
+    font-family: 'JetBrains Mono', monospace;
+    border-radius: var(--radius);
+    outline: none;
+  }
+  input[type=text]:focus{
+    border-color: var(--blue);
+    box-shadow: 0 0 0 3px rgba(79,157,222,0.18);
+  }
+  input[type=text]::placeholder{ color: #55555f; }
+
+  button.primary{
+    background: var(--accent);
+    color: #17100d;
+    border: none;
+    font-weight: 700;
+    font-size: 15px;
+    padding: 14px 22px;
+    border-radius: var(--radius);
+    cursor: pointer;
+    transition: transform 0.12s ease, background 0.12s ease;
+  }
+  button.primary:hover{ background:#ff6c4b; }
+  button.primary:active{ transform: scale(0.97); }
+  button.primary:focus-visible{ outline: 2px solid var(--yellow); outline-offset:2px; }
+
+  button.secondary{
+    background: transparent;
+    color: var(--text);
+    border: 1px solid var(--line);
+    font-weight: 600;
+    font-size: 15px;
+    padding: 14px 18px;
+    border-radius: var(--radius);
+    cursor: pointer;
+  }
+  button.secondary:hover{ border-color: var(--blue); color: var(--blue); }
+  button.secondary:focus-visible{ outline: 2px solid var(--yellow); outline-offset:2px; }
+
+  .error{
+    max-width:640px; margin:14px auto 0;
+    color: var(--accent);
+    font-family:'JetBrains Mono', monospace;
+    font-size: 13px;
+    text-align:center;
+    display:none;
+  }
+
+  /* Results */
+  #results{ margin-top: 48px; padding-bottom: 80px; display:none; }
+
+  .frame-heading{
+    display:flex; align-items:baseline; justify-content:space-between;
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 10px;
+    margin-bottom: 22px;
+  }
+  .frame-heading h2{
+    font-family:'Archivo Black', sans-serif;
+    font-size: 16px;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+  .frame-heading span{
+    font-family:'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--text-dim);
+  }
+
+  .grid{
+    display:grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 20px;
+  }
+
+  .card{
+    background: var(--bg-raised);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    overflow:hidden;
+    display:flex; flex-direction:column;
+  }
+
+  /* viewfinder corner brackets on the thumbnail preview — the signature element */
+  .shot{
+    position:relative;
+    aspect-ratio: 16/9;
+    background: #000;
+    overflow:hidden;
+  }
+  .shot img{
+    width:100%; height:100%; object-fit:cover; display:block;
+  }
+  .shot .bracket{
+    position:absolute; width:16px; height:16px;
+    border-color: var(--accent);
+    opacity:0.85;
+  }
+  .shot .bracket.tl{ top:8px; left:8px; border-top:2px solid; border-left:2px solid; }
+  .shot .bracket.tr{ top:8px; right:8px; border-top:2px solid; border-right:2px solid; }
+  .shot .bracket.bl{ bottom:8px; left:8px; border-bottom:2px solid; border-left:2px solid; }
+  .shot .bracket.br{ bottom:8px; right:8px; border-bottom:2px solid; border-right:2px solid; }
+
+  .best-tag{
+    position:absolute; top:8px; left:50%; transform:translateX(-50%);
+    background: var(--yellow); color:#1a1200;
+    font-family:'JetBrains Mono', monospace;
+    font-size:10px; font-weight:700; letter-spacing:1px;
+    padding: 3px 8px; border-radius: 2px;
+    text-transform:uppercase;
+  }
+
+  .meta{
+    padding: 12px 14px 14px;
+    display:flex; flex-direction:column; gap:10px;
+  }
+  .meta .name{
+    font-family:'JetBrains Mono', monospace;
+    font-size: 13px;
+    color: var(--text);
+  }
+  .meta .dims{
+    font-size: 12px;
+    color: var(--text-dim);
+  }
+  .actions{ display:flex; gap:8px; }
+  .actions a, .actions button{
+    flex:1;
+    text-align:center;
+    font-size: 13px;
+    font-weight:600;
+    padding: 9px 10px;
+    border-radius: var(--radius);
+    cursor:pointer;
+    text-decoration:none;
+    border: 1px solid var(--line);
+    background: transparent;
+    color: var(--text);
+    font-family:'Inter', sans-serif;
+  }
+  .actions .open-btn:hover{ border-color: var(--blue); color: var(--blue); }
+  .actions .dl-btn{ background: var(--accent); color:#17100d; border-color: var(--accent); }
+  .actions .dl-btn:hover{ background:#ff6c4b; }
+
+  footer{
+    border-top: 1px solid var(--line);
+    padding: 30px 0 60px;
+    color: var(--text-dim);
+    font-size: 13px;
+  }
+
+  .howto{
+    max-width: 720px; margin: 90px auto 0;
+    padding-top: 40px;
+    border-top: 1px solid var(--line);
+  }
+  .howto h2{
+    font-family:'Archivo Black', sans-serif;
+    font-size: 20px;
+    margin-bottom: 18px;
+  }
+  .howto ol{
+    padding-left: 20px;
+    color: var(--text-dim);
+    font-size: 15px;
+  }
+  .howto li{ margin-bottom: 10px; }
+  .howto li strong{ color: var(--text); }
+
+  .faq{ max-width:720px; margin: 50px auto 0; }
+  .faq h2{ font-family:'Archivo Black', sans-serif; font-size:20px; margin-bottom:18px; }
+  .faq-item{ border-bottom:1px solid var(--line); padding: 16px 0; }
+  .faq-item h3{ font-size:15px; margin-bottom:6px; }
+  .faq-item p{ color: var(--text-dim); font-size:14px; }
+
+  @media (max-width:520px){
+    .input-row{ flex-direction:column; }
+    button.primary{ width:100%; }
+  }
+</style>
+</head>
+<body>
+
+<header class="wrap">
+  <div class="brand"><span class="dot"></span> THUMBGRAB</div>
+  <nav class="topnav">
+    <a href="#tool">Downloader</a>
+    <a href="#generator">AI Thumbnail Generator</a>
+    <a href="tips/index.html">Tips &amp; Guides</a>
+  </nav>
+</header>
+
+<main class="wrap">
+  <section class="hero" id="tool">
+    <div class="eyebrow">// paste a link, pull the frame</div>
+    <h1>Grab any YouTube <span>thumbnail</span><br>in one shot.</h1>
+    <p class="sub">Drop a video link below. We'll pull every resolution the video actually has — HD down to mobile — ready to save.</p>
+
+    <div class="input-row">
+      <input type="text" id="urlInput" placeholder="https://www.youtube.com/watch?v=..." autocomplete="off" aria-label="YouTube video URL">
+      <button class="secondary" id="pasteBtn" type="button" title="Paste from clipboard">Paste</button>
+      <button class="primary" id="grabBtn">Grab thumbnail</button>
+    </div>
+    <p class="error" id="errorMsg">Couldn't find a video ID in that link — double check it's a full YouTube URL.</p>
+  </section>
+
+  <section id="results">
+    <div class="frame-heading">
+      <h2>Available resolutions</h2>
+      <span id="videoIdTag"></span>
+    </div>
+    <div class="grid" id="grid"></div>
+  </section>
+
+  <section class="generator" id="generator">
+    <div class="frame-heading">
+      <h2>AI thumbnail generator</h2>
+      <span>free, no signup</span>
+    </div>
+    <p class="sub" style="margin-bottom:20px; text-align:left; max-width:none;">
+      Describe the thumbnail you want and we'll generate a fresh one — useful for planning a new video or getting ideas before you design the real thing.
+    </p>
+    <div class="input-row" style="max-width:none; margin-top:0;">
+      <input type="text" id="promptInput" placeholder="e.g. shocked man pointing at laptop, bold red text, high contrast" autocomplete="off" aria-label="Thumbnail prompt">
+      <button class="primary" id="genBtn">Generate</button>
+    </div>
+    <p style="font-family:'JetBrains Mono', monospace; font-size:12px; color:var(--text-dim); margin-top:10px;">
+      Runs on a free public model, so it can take a few seconds and occasionally needs a retry.
+    </p>
+    <div id="genResult" style="margin-top:22px; display:none;">
+      <div class="card" style="max-width:480px;">
+        <div class="shot" style="aspect-ratio:16/9;">
+          <img id="genImg" src="" alt="AI generated thumbnail" loading="lazy">
+          <span class="bracket tl"></span><span class="bracket tr"></span>
+          <span class="bracket bl"></span><span class="bracket br"></span>
+        </div>
+        <div class="meta">
+          <div class="name">1280 × 720 · AI generated</div>
+          <div class="actions">
+            <button class="dl-btn" id="genDlBtn">Download</button>
+            <a class="open-btn" id="genOpenLink" href="#" target="_blank" rel="noopener">Open full size</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="howto">
+    <h2>How it works</h2>
+    <ol>
+      <li><strong>Paste the link.</strong> Any YouTube URL works — full links, youtu.be short links, or Shorts links.</li>
+      <li><strong>We check every size.</strong> YouTube stores each thumbnail at several fixed resolutions. We test which ones actually exist for that video, since older or low-res videos don't always have the largest size.</li>
+      <li><strong>Click download.</strong> Save straight to your device, or open the image full-size and save it manually from your browser.</li>
+    </ol>
+  </section>
+
+  <section class="faq">
+    <h2>Common questions</h2>
+    <div class="faq-item">
+      <h3>Is this free?</h3>
+      <p>Yes — no signup, no watermark, no limit on how many thumbnails you grab.</p>
+    </div>
+    <div class="faq-item">
+      <h3>Why is the HD version sometimes missing?</h3>
+      <p>YouTube only generates the 1280×720 thumbnail for videos uploaded in HD. Older or lower-res uploads may max out at 480×360.</p>
+    </div>
+    <div class="faq-item">
+      <h3>Can I use these thumbnails commercially?</h3>
+      <p>The thumbnail belongs to the video's creator. Downloading for personal reference (research, inspiration, reaction content) is common, but reusing someone else's thumbnail as your own is a copyright and platform-policy risk.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="wrap">
+  ThumbGrab — a free tool, not affiliated with YouTube or Google.
+</footer>
+
+<script>
+  const RES = [
+    { key: 'maxresdefault', label: 'Max HD', dims: '1280 × 720', best:true },
+    { key: 'sddefault',     label: 'Standard', dims: '640 × 480' },
+    { key: 'hqdefault',     label: 'High quality', dims: '480 × 360' },
+    { key: 'mqdefault',     label: 'Medium quality', dims: '320 × 180' },
+    { key: 'default',       label: 'Default / mobile', dims: '120 × 90' },
+  ];
+
+  function extractVideoId(input){
+    input = input.trim();
+    // already a bare 11-char ID
+    if (/^[a-zA-Z0-9_-]{11}$/.test(input)) return input;
+    const patterns = [
+      /(?:youtube\.com\/watch\?v=)([a-zA-Z0-9_-]{11})/,
+      /(?:youtu\.be\/)([a-zA-Z0-9_-]{11})/,
+      /(?:youtube\.com\/shorts\/)([a-zA-Z0-9_-]{11})/,
+      /(?:youtube\.com\/embed\/)([a-zA-Z0-9_-]{11})/,
+      /(?:youtube\.com\/live\/)([a-zA-Z0-9_-]{11})/,
+    ];
+    for (const p of patterns){
+      const m = input.match(p);
+      if (m) return m[1];
+    }
+    return null;
+  }
+
+  function imageExists(url, key){
+    return new Promise((resolve) => {
+      const img = new Image();
+      img.onload = () => {
+        // YouTube returns a 120x90 grey placeholder (HTTP 200, not a 404) when a size
+        // doesn't exist for a video. Only the literal "default" endpoint is genuinely 120x90.
+        if (img.naturalWidth === 120 && img.naturalHeight === 90 && key !== 'default') {
+          resolve(false);
+        } else {
+          resolve(true);
+        }
+      };
+      img.onerror = () => resolve(false);
+      img.src = url;
+    });
+  }
+
+  // Cross-origin downloads are unreliable across browsers (CORS, popup blockers).
+  // We try the clean blob-download first; if it fails, we open the image full-size
+  // in a NEW TAB synchronously (same click) so the user can right-click and save —
+  // this always works, no matter what the browser blocks.
+  function downloadImage(url, filename){
+    const fallbackTab = window.open('about:blank', '_blank');
+    fetch(url, { mode: 'cors' })
+      .then(res => {
+        if (!res.ok) throw new Error('bad response');
+        return res.blob();
+      })
+      .then(blob => {
+        if (fallbackTab) fallbackTab.close();
+        const objUrl = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = objUrl;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(objUrl);
+      })
+      .catch(() => {
+        // couldn't fetch as a blob (CORS) — reuse the tab we already opened
+        if (fallbackTab) fallbackTab.location.href = url;
+        else window.open(url, '_blank');
+      });
+  }
+
+  async function grab(){
+    const val = document.getElementById('urlInput').value;
+    const id = extractVideoId(val);
+    const errorEl = document.getElementById('errorMsg');
+    const resultsEl = document.getElementById('results');
+    const grid = document.getElementById('grid');
+
+    if (!id){
+      errorEl.style.display = 'block';
+      resultsEl.style.display = 'none';
+      return;
+    }
+    errorEl.style.display = 'none';
+    grid.innerHTML = '<p style="color:var(--text-dim)">Checking available sizes…</p>';
+    resultsEl.style.display = 'block';
+    document.getElementById('videoIdTag').textContent = id;
+
+    const checks = await Promise.all(RES.map(async (r) => {
+      const url = `https://img.youtube.com/vi/${id}/${r.key}.jpg`;
+      const ok = await imageExists(url, r.key);
+      return { ...r, url, ok };
+    }));
+
+    const available = checks.filter(c => c.ok);
+    grid.innerHTML = '';
+
+    if (available.length === 0){
+      grid.innerHTML = '<p style="color:var(--text-dim)">No thumbnails found for that video ID — check the link is correct.</p>';
+      return;
+    }
+
+    available.forEach((r) => {
+      const card = document.createElement('div');
+      card.className = 'card';
+      card.innerHTML = `
+        <div class="shot">
+          ${r.best ? '<span class="best-tag">Best</span>' : ''}
+          <img src="${r.url}" alt="${r.label} thumbnail preview" loading="lazy">
+          <span class="bracket tl"></span><span class="bracket tr"></span>
+          <span class="bracket bl"></span><span class="bracket br"></span>
+        </div>
+        <div class="meta">
+          <div class="name">${r.label}</div>
+          <div class="dims">${r.dims}</div>
+          <div class="actions">
+            <button class="dl-btn">Download</button>
+            <a class="open-btn" href="${r.url}" target="_blank" rel="noopener">Open full size</a>
+          </div>
+        </div>
+      `;
+      card.querySelector('.dl-btn').addEventListener('click', () => {
+        downloadImage(r.url, `${id}-${r.key}.jpg`);
+      });
+      grid.appendChild(card);
+    });
+  }
+
+  document.getElementById('grabBtn').addEventListener('click', grab);
+  document.getElementById('urlInput').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') grab();
+  });
+
+  // --- Paste button + auto-paste on focus ---
+  // Clipboard access needs a user gesture in most browsers, so we try it
+  // both on the explicit Paste button and when the field is focused/clicked.
+  async function tryPasteInto(el){
+    try {
+      const text = await navigator.clipboard.readText();
+      if (text && text.trim()) el.value = text.trim();
+    } catch (e) {
+      // Clipboard permission denied or unsupported — user can still paste manually (Ctrl/Cmd+V)
+    }
+  }
+  const urlInput = document.getElementById('urlInput');
+  document.getElementById('pasteBtn').addEventListener('click', () => tryPasteInto(urlInput));
+  urlInput.addEventListener('focus', () => {
+    if (!urlInput.value) tryPasteInto(urlInput);
+  });
+
+  // --- AI thumbnail generator (Pollinations.ai — free, no key, no signup) ---
+  async function generateThumbnail(){
+    const prompt = document.getElementById('promptInput').value.trim();
+    if (!prompt) return;
+    const genBtn = document.getElementById('genBtn');
+    const genResult = document.getElementById('genResult');
+    const genImg = document.getElementById('genImg');
+    const genOpenLink = document.getElementById('genOpenLink');
+
+    genBtn.disabled = true;
+    genBtn.textContent = 'Generating…';
+
+    const styledPrompt = `${prompt}, youtube thumbnail style, bold, high contrast, eye-catching, 16:9`;
+    const seed = Math.floor(Math.random() * 1e9);
+    const url = `https://image.pollinations.ai/prompt/${encodeURIComponent(styledPrompt)}?width=1280&height=720&nologo=true&seed=${seed}`;
+
+    genImg.src = url;
+    genOpenLink.href = url;
+    genResult.style.display = 'block';
+
+    genImg.onload = () => { genBtn.disabled = false; genBtn.textContent = 'Generate'; };
+    genImg.onerror = () => {
+      genBtn.disabled = false;
+      genBtn.textContent = 'Generate';
+      alert('The free model is busy or rate-limited — wait a few seconds and try again.');
+    };
+  }
+  document.getElementById('genBtn').addEventListener('click', generateThumbnail);
+  document.getElementById('promptInput').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') generateThumbnail();
+  });
+  document.getElementById('genDlBtn').addEventListener('click', () => {
+    downloadImage(document.getElementById('genImg').src, 'ai-thumbnail.jpg');
+  });
+</script>
+
+</body>
+</html>

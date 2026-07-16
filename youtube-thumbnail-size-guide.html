@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>YouTube Thumbnail Size Guide (2026): Exact Dimensions Explained</title>
+<meta name="description" content="The exact YouTube thumbnail size in pixels, why 1280x720 matters, safe zones for text, and what happens if you upload the wrong ratio.">
+<link rel="canonical" href="https://thumbgrab.example.com/tips/youtube-thumbnail-size-guide.html">
+<style>
+  :root{ --bg:#101014; --bg-raised:#17171d; --line:#2a2a33; --text:#f2f1ec; --text-dim:#9797a3; --accent:#ff5a36; }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{ background:var(--bg); color:var(--text); font-family:'Inter', system-ui, sans-serif; line-height:1.7; }
+  a{ color:#4f9dde; }
+  .wrap{ max-width:680px; margin:0 auto; padding:0 24px 80px; }
+  header{ padding:24px 0; border-bottom:1px solid var(--line); margin-bottom:40px; }
+  .brand a{ font-family:'Archivo Black', sans-serif; font-size:16px; color:var(--text); text-decoration:none; }
+  h1{ font-family:'Archivo Black', sans-serif; font-size:28px; margin-bottom:16px; line-height:1.2; }
+  h2{ font-size:19px; margin:32px 0 10px; }
+  p{ margin-bottom:14px; color:#dcdce0; }
+  table{ width:100%; border-collapse:collapse; margin:18px 0; font-size:14px; }
+  th, td{ text-align:left; padding:8px 10px; border-bottom:1px solid var(--line); }
+  th{ color:var(--text-dim); font-weight:600; }
+  .cta{ margin-top:40px; padding:20px; background:var(--bg-raised); border:1px solid var(--line); border-radius:4px; }
+  .cta a{ color:var(--accent); font-weight:600; }
+  footer{ margin-top:60px; color:var(--text-dim); font-size:13px; }
+</style>
+</head>
+<body>
+<header class="wrap"><div class="brand"><a href="../index.html">← ThumbGrab</a></div></header>
+<main class="wrap">
+  <h1>YouTube Thumbnail Size Guide: The Right Dimensions for Every Device</h1>
+
+  <p>YouTube resizes your thumbnail automatically for search results, suggested videos, and mobile — but it starts from one master file. Getting that master file right avoids blurry crops and awkward text placement later.</p>
+
+  <h2>The size YouTube recommends</h2>
+  <p>Upload at 1280×720 pixels, a 16:9 ratio, under 2MB, as a JPG, PNG, or non-animated GIF. This matches the resolution your video plays at, so nothing gets stretched or cropped.</p>
+
+  <h2>Every resolution YouTube generates from it</h2>
+  <table>
+    <tr><th>File</th><th>Size</th><th>Used for</th></tr>
+    <tr><td>maxresdefault.jpg</td><td>1280×720</td><td>Video pages, larger displays</td></tr>
+    <tr><td>sddefault.jpg</td><td>640×480</td><td>Fallback standard size</td></tr>
+    <tr><td>hqdefault.jpg</td><td>480×360</td><td>Search results, related videos</td></tr>
+    <tr><td>mqdefault.jpg</td><td>320×180</td><td>Smaller previews</td></tr>
+    <tr><td>default.jpg</td><td>120×90</td><td>Mobile lists, embeds</td></tr>
+  </table>
+  <p>Not every video has all five. Older uploads or ones rendered at lower quality sometimes skip the 1280×720 version entirely, which is why a downloader needs to check what actually exists rather than assuming it's there.</p>
+
+  <h2>Keep important content out of the edges</h2>
+  <p>Mobile thumbnails get cropped tighter than desktop ones. Keep faces, text, and key details centered, with roughly a 10% margin of breathing room on all sides — anything right at the edge risks getting sliced off in the smaller sizes.</p>
+
+  <h2>What happens if you upload the wrong ratio</h2>
+  <p>YouTube will still accept a square or portrait image, but it gets letterboxed or cropped to fit 16:9 wherever it's displayed. The result usually looks off-center or leaves dead space, so it's worth cropping to 16:9 yourself before uploading.</p>
+
+  <div class="cta">
+    Want to see what your own thumbnail looks like at every one of these sizes? <a href="../index.html#tool">Paste a video link into ThumbGrab</a> and it'll show you exactly which resolutions exist for that video.
+  </div>
+</main>
+<footer class="wrap">ThumbGrab — a free tool, not affiliated with YouTube or Google.</footer>
+</body>
+</html>
